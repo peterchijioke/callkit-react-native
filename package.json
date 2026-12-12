@@ -1,0 +1,63 @@
+{
+  "name": "@peterchijioke/callkit-react-native",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peterchijioke/callkit-react-native.git"
+  },
+  "homepage": "https://github.com/peterchijioke/callkit-react-native#readme",
+  "bugs": {
+    "url": "https://github.com/peterchijioke/callkit-react-native/issues"
+  },
+  "author": "Peter Chukwu",
+  "description": "React Native adapter, hooks, camera-flip & speakerphone controls, and RTCView wrapper for @peterchijioke/callkit-core WebRTC calls.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "keywords": [
+    "webrtc",
+    "react-native",
+    "video-call",
+    "audio-call",
+    "react-native-webrtc",
+    "callkit"
+  ],
+  "license": "MIT",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@peterchijioke/callkit-core": "^0.1.0",
+    "react": ">=18.0.0",
+    "react-native": ">=0.72.0",
+    "react-native-webrtc": ">=118.0.0"
+  },
+  "devDependencies": {
+    "@peterchijioke/callkit-core": "^0.1.0",
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
