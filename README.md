@@ -114,13 +114,13 @@ Provides a React Native `CallClient` + `ReactNativeMediaAdapter` + optional `Mob
 | `signalingUrl` | `string` | WebSocket URL for signaling. |
 | `signaling` | `SignalingAdapter` | Custom signaling adapter. |
 | `transport` | `MediaTransport` | Optional transport (e.g. `new SfuTransport(driver)`). |
-| `iceServers` | `IceServerConfig[]` | Default STUN/TURN servers. |
+| `iceServers` | `IceServerConfig[]` | Default STUN/TURN servers (stabilized by value so inline array literals will not recreate the client on re-render). |
 | `audioRoute` | `MobileAudioRouteAdapter` | Optional speakerphone/earpiece controller (compatible with `react-native-incall-manager`). |
 
 ### Hooks
 
-- **`useCall()`** — Returns `{ state, roomId, error, join(options), leave() }`. Automatically starts/stops `audioRoute` on join/leave if provided.
-- **`useLocalMedia()`** — Returns `{ stream, audioEnabled, videoEnabled, toggleAudio(), toggleVideo(), setAudioEnabled(bool), setVideoEnabled(bool), flipCamera() }`.
+- **`useCall()`** — Returns `{ state, roomId, localPeerId, error, join(options), leave() }`. Automatically starts/stops `audioRoute` on join/leave (including cleanup if `join()` fails).
+- **`useLocalMedia()`** — Returns `{ stream, audioEnabled, videoEnabled, toggleAudio(), toggleVideo(), setAudioEnabled(bool), setVideoEnabled(bool), flipCamera() }`. Syncs mute state both in pre-call preview and during calls.
 - **`useParticipants()`** — Returns `{ participants, localParticipant, remoteParticipants }`.
 - **`useParticipant(peerId)`** — Returns `Participant | null`.
 - **`useMobileAudioRoute()`** — Returns `{ speakerOn, supported, setSpeakerphoneOn(bool), toggleSpeakerphone() }`.
