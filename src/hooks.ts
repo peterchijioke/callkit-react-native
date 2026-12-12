@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CallState, JoinOptions, Participant } from '@peterchijioke/callkit-core';
 import { useNativeCallContext } from './context';
 import type { ReactNativeVideoTrack } from './ReactNativeMediaAdapter';
@@ -7,15 +7,18 @@ export function useCall() {
   const { client, audioRoute } = useNativeCallContext();
   const [state, setState] = useState<CallState>(() => client.state);
   const [roomId, setRoomId] = useState<string | null>(() => client.roomId);
+  const [localPeerId, setLocalPeerId] = useState<string | null>(() => client.localPeerId);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     setState(client.state);
     setRoomId(client.roomId);
+    setLocalPeerId(client.localPeerId);
 
     const unsubState = client.on('stateChange', (next) => {
       setState(next);
       setRoomId(client.roomId);
+      setLocalPeerId(client.localPeerId);
     });
     const unsubError = client.on('error', setError);
     return () => {
@@ -30,17 +33,25 @@ export function useCall() {
       audioRoute?.start?.({
         media: options.media === false || options.media?.video === false ? 'audio' : 'video',
       });
-      await client.join(options);
+      try {
+        await client.join(options);
+      } catch (err) {
+        audioRoute?.stop?.();
+        throw err;
+      }
     },
     [client, audioRoute]
   );
 
   const leave = useCallback(async () => {
-    await client.leave();
-    audioRoute?.stop?.();
+    try {
+      await client.leave();
+    } finally {
+      audioRoute?.stop?.();
+    }
   }, [client, audioRoute]);
 
-  return { state, roomId, error, join, leave };
+  return { state, roomId, localPeerId, error, join, leave };
 }
 
 export function useLocalMedia() {
@@ -59,6 +70,10 @@ export function useLocalMedia() {
       setAudioState(client.media.audioEnabled);
       setVideoState(client.media.videoEnabled);
     });
+    const unsubMute = client.media.on('muteStateChanged', ({ audioEnabled: a, videoEnabled: v }) => {
+      setAudioState(a);
+      setVideoState(v);
+    });
     const unsubPart = client.on('participantUpdated', (p) => {
       if (p.isLocal) {
         setAudioState(p.audioEnabled);
@@ -67,6 +82,7 @@ export function useLocalMedia() {
     });
     return () => {
       unsubStream();
+      unsubMute();
       unsubPart();
     };
   }, [client]);
@@ -144,9 +160,12 @@ export function useParticipant(peerId: string): Participant | null {
 export function useMobileAudioRoute() {
   const { audioRoute } = useNativeCallContext();
   const [speakerOn, setSpeakerOn] = useState(true);
+  const speakerOnRef = useRef(speakerOn);
+  speakerOnRef.current = speakerOn;
 
   const setSpeakerphoneOn = useCallback(
     (enabled: boolean) => {
+      speakerOnRef.current = enabled;
       setSpeakerOn(enabled);
       audioRoute?.setSpeakerphoneOn(enabled);
     },
@@ -154,11 +173,10 @@ export function useMobileAudioRoute() {
   );
 
   const toggleSpeakerphone = useCallback(() => {
-    setSpeakerOn((prev) => {
-      const next = !prev;
-      audioRoute?.setSpeakerphoneOn(next);
-      return next;
-    });
+    const next = !speakerOnRef.current;
+    speakerOnRef.current = next;
+    setSpeakerOn(next);
+    audioRoute?.setSpeakerphoneOn(next);
   }, [audioRoute]);
 
   return {

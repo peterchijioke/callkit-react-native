@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CallClient,
   WebSocketSignalingAdapter,
@@ -53,6 +53,10 @@ export function CallProvider({
     [webrtc]
   );
   const [managedClient, setManagedClient] = useState<CallClient | null>(null);
+  const iceServersRef = useRef(iceServers);
+  iceServersRef.current = iceServers;
+  // Stabilize inline `iceServers={[...]}` literals so parent re-renders don't tear down active calls.
+  const iceServersKey = iceServers ? JSON.stringify(iceServers) : '';
 
   useEffect(() => {
     if (externalClient) {
@@ -79,14 +83,14 @@ export function CallProvider({
       signaling: adapter,
       mediaAdapter,
       transport,
-      iceServers,
+      iceServers: iceServersRef.current,
     });
     setManagedClient(created);
 
     return () => {
       void created.destroy();
     };
-  }, [externalClient, mediaAdapter, signalingUrl, signaling, transport, iceServers]);
+  }, [externalClient, mediaAdapter, signalingUrl, signaling, transport, iceServersKey]);
 
   const activeClient = externalClient ?? managedClient;
   const value = useMemo<NativeCallContextValue | null>(
