@@ -2,6 +2,8 @@
 
 React Native adapter, hooks, front/back camera flipping, speakerphone routing, and `<NativeVideoView>` wrapper for `@peterchijioke/callkit-core`.
 
+> **Live Demo:** Try CallKit's web playground (compatible with the same signaling server & rooms) at **[packages-site.vercel.app/demo/callkit](https://packages-site.vercel.app/demo/callkit)**.
+
 ## Companion Packages
 
 | Package | Purpose |
